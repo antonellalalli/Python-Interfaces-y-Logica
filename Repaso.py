@@ -9,10 +9,14 @@ import customtkinter as ctk
 
 app = ctk.CTk() 
 app.title("Repaso de parcial") 
-app.geometry("600x650+100+150") 
-pos_x = app.winfo_x() + 150 
-pos_y = app.winfo_y() + 150 
-pos_fija = f"+{pos_x}+{pos_y}"
+app.geometry("800x600") 
+pos_x = app.winfo_x() + 150
+pos_y = app.winfo_y() + 80 
+ #Crea una posicion fija del widget.
+posicion_fija = f"+{pos_x}+{pos_y}"
+
+etiqueta_bienvenida=ctk.CTkLabel(app, text="Bienvenido al programa de alumnos. \n Comience ingresando los datos de los alumnos: edad, estatura y promedio.", font=("Helvetica",18, "bold") )
+etiqueta_bienvenida.pack(pady=20, padx=20)
 
 Edades=[]
 Estatura=[]
@@ -20,42 +24,69 @@ Promedios=[]
 Posiciones=[]
 def boton1():
     global Edades, Estatura, Promedios
-    for i in range(20):
-        edad=ctk.CTkInputDialog(text=f"ingrese la edad para el alumno {i+1}")
-        edad.geometry(pos_fija)
-        edad_ingresada=edad.get_input() #Traigo el valor ingresado por el usuario
+    for i in range(5):
+        edad=ctk.CTkInputDialog(text=f"Ingrese edad para el alumno {i+1}")
+        edad.geometry(posicion_fija)
+        edad_ingresada= edad.get_input()
 
-        if edad_ingresada is None: #Si el usuario no me ingresa nada
-            etiqueta_resultado= ctk.CTkLabel(app, text="Carga cancelada.") #Cancelo la carga y muestro un mensaje
-            etiqueta_resultado.pack()
-            Edades.clear() #Limpio las listas para que no queden datos incompletos
-            Estatura.clear()
-            Promedios.clear()
-            return #freno
-
-        try: #Si el usuario SI ME INGRESO DATOS, TRATO DE CONVERTIRLOS Y GUARDARLOS
-            edadint=int(edad_ingresada) #Trato de convertir el valor ingresado a entero
-            Edades.append(edadint) #Si se pudo convertir, lo guardo en la lista de edades
-        except ValueError: #Si no se pudo convertir, muestro un mensaje de error y limpio las listas
-            etiqueta_resultado= ctk.CTkLabel(app, text=f"Valor inválido para la edad en la posición {i+1}.") 
+        if edad_ingresada is None:
+            etiqueta_resultado=ctk.CTkLabel(app, text=f"No se ingreso edad para el alumno {i+1}")
             etiqueta_resultado.pack()
             Edades.clear()
             Estatura.clear()
             Promedios.clear()
-            return #freno
+            return
+
+        try:
+            edadint=int(edad_ingresada)
+            Edades.append(edadint)
+        except ValueError:
+            etiqueta_resultado.configure(text="La edad ingresada no es valida")
+            Edades.clear()
+            Estatura.clear()
+            Promedios.clear()
+            return
+
+        estatura=ctk.CTkInputDialog(text=f"Ingrese la estatura para el alumno {i+1} \n Recuerde ingresarla con . Ejemplo: 1.50")
+        estatura.geometry(posicion_fija)
+        estatura_ingresada=estatura.get_input()
+        if estatura_ingresada is None:
+            etiqueta_resultado.configure(text=f"No se ingreso estatura para el alumno {i+1}")
+            Edades.clear()
+            Estatura.clear()
+            Promedios.clear()
+            return
+
+        try:
+            estaturafloat=float(estatura_ingresada)
+            Estatura.append(estaturafloat)
+        except ValueError:
+            etiqueta_resultado.configure(text="Estatura ingresada no valida")
+            Edades.clear()
+            Estatura.clear()
+            Promedios.clear()
+            return
 
 
-        #Hacer lo mismo para estatura y promedio (otras listas)
+        promedio=ctk.CTkInputDialog(text=f"Ingrese el promedio para el alumno {i+1}")
+        promedio.geometry(posicion_fija)
+        promedio_ingresado=promedio.get_input()
+        if promedio_ingresado is None:
+            etiqueta_resultado.configure(text=f"No se ingreso promedio para el alumno {i+1}")
+            Edades.clear()
+            Estatura.clear()
+            Promedios.clear()
+            return
 
-        estatura=ctk.CTkInputDialog(text=f"ingrese la estatura para el alumno {i+1}")
-        estatura.geometry(pos_fija)
-        promedio=ctk.CTkInputDialog(text=f"ingrese el promedio para el alumno {i+1}")
-        promedio.geometry(pos_fija)  
-        Estaturafloat=float(estatura.get_input())
-        Estatura.append(Estaturafloat)
-        promediofloat=float(promedio.get_input())
-        Promedios.append(promediofloat)
-        Edades.append(edadint)
+        try:
+            promediofloat=float(promedio_ingresado)
+            Promedios.append(promediofloat)
+        except ValueError:
+            etiqueta_resultado.configure(text="Promedio ingresado invalido")
+            Edades.clear()
+            Estatura.clear()
+            Promedios.clear()
+            return
 
 
 def boton2():
@@ -67,18 +98,24 @@ def boton2():
         if E > 14:
             sum_mas14+=E
             cont_mas14+=1
-        prom=sum_mas14/cont_mas14 if cont_mas14 > 0 else 0
-        etiqueta=ctk.CTkLabel(app, text=f"El promedio de edades mayores a 14 es: {prom}")
+
+    if cont_mas14 > 0:
+        prom=cont_mas14/sum_mas14
+    else:
+        etiqueta=ctk.CTkLabel(app, text="No hay personas mayores a 14 años")
         etiqueta.pack()
+            
+    promedio=ctk.CTkLabel(app, text=f"El promedio de eddades mayores a 14 es: {prom}")
+    promedio.pack()
 
 
 def boton3():
     global cont_mas9
     cont_mas9=0
     for p in Promedios:
-        if p > 9.00:
+        if p > 9:
             cont_mas9+=1
-    porcentaje=(cont_mas9*100)/20
+    porcentaje=(cont_mas9*5)/100
     etiqueta=ctk.CTkLabel(app, text=f"El porcentaje de promedios mayores a 9 es: {porcentaje}")
     etiqueta.pack()
 
@@ -89,8 +126,9 @@ def boton4():
     for i in range(len(Estatura)):
         if Estatura[i] > 1.70:
             Posiciones.append(Edades[i])
-    etiqueta=ctk.CTkLabel(app, text=f"Las edades de las personas mayores a 1.70 metros son: {Posiciones}")
-    etiqueta.pack()
+
+    etiqueta_posiciones=ctk.CTkLabel(app, text=f"Edades de personas con estatura +1.70: {Posiciones}")
+    etiqueta_posiciones.pack()
 
 
 def boton5():
@@ -100,23 +138,22 @@ def boton5():
         if E >= 15 and E <=18:
             sum_15_18+=E
             cont_15_18+=1
-        if cont_15_18 > 0:
-            prom_15_18=sum_15_18/cont_15_18
-            etiqueta=ctk.CTkLabel(app, text=f"El promedio de edades entre 15 y 18 es: {prom_15_18}")
-            etiqueta.pack()
-        else:
-            etiqueta=ctk.CTkLabel(app, text=f"No hay edades entre 15 y 18")
-            etiqueta.pack()
+    if cont_15_18 > 0:
+        prom_15_18=sum_15_18/cont_15_18
+        etiqueta=ctk.CTkLabel(app, text=f"El promedio de edades entre 15 y 18 es: {prom_15_18}")
+        etiqueta.pack()
 
-botonuno=ctk.CTkButton(app, text="ingresar datos", command=boton1, fg_color="red")
+botonuno=ctk.CTkButton(app, text="ingresar datos", command=boton1, hover_color="darkblue")
 botonuno.pack(pady=10, padx=10)
-botondos=ctk.CTkButton(app, text="promedio de edades mayores a 14", command=boton2)
+botondos=ctk.CTkButton(app, text="promedio de edades mayores a 14", command=boton2, hover_color="darkblue")
 botondos.pack(pady=10, padx=10)
-botontres=ctk.CTkButton(app, text="porcentaje de promedios mayores a 9", command=boton3)
+botontres=ctk.CTkButton(app, text="porcentaje de promedios mayores a 9", command=boton3, hover_color="darkblue")
 botontres.pack(pady=10, padx=10)
-botoncuatro=ctk.CTkButton(app, text="posiciones de personas mayores a 1.70 metros", command=boton4)
+botoncuatro=ctk.CTkButton(app, text="posiciones de personas mayores a 1.70 metros", command=boton4, hover_color="darkblue")
 botoncuatro.pack(pady=10, padx=10)
-botoncinco=ctk.CTkButton(app, text="promedio de edades entre 15 y 18", command=boton5)
+botoncinco=ctk.CTkButton(app, text="promedio de edades entre 15 y 18", command=boton5, hover_color="darkblue")
 botoncinco.pack(pady=10, padx=10)
+botonSalir=ctk.CTkButton(app, text="Salir", command=app.destroy, fg_color="red", hover_color="#B71C1C")
+botonSalir.pack(pady=20, padx=20)
 
 app.mainloop()
